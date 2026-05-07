@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 180" role="img" aria-label="MED PI GARA logo">
+  <defs>
+    <linearGradient id="logo-bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#0f766e"/>
+      <stop offset="1" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect width="520" height="180" rx="28" fill="#ffffff"/>
+  <g transform="translate(42 36)">
+    <rect x="0" y="0" width="108" height="108" rx="26" fill="url(#logo-bg)"/>
+    <rect x="27" y="48" width="54" height="13" rx="6.5" fill="#ffffff"/>
+    <rect x="47.5" y="27" width="13" height="54" rx="6.5" fill="#ffffff"/>
+    <path d="M29 84c16-17 34-25 53-25" fill="none" stroke="#d9f0ed" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <text x="178" y="86" font-family="Inter, Arial, sans-serif" font-size="48" font-weight="900" letter-spacing="2" fill="#14213d">MED PI</text>
+  <text x="181" y="124" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="7" fill="#0f766e">GARA</text>
+  <path d="M181 138h150" stroke="#d8e1ea" stroke-width="4" stroke-linecap="round"/>
+</svg>

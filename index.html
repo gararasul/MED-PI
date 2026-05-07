@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172331">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="MED PI">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="application-name" content="MED PI">
+    <title>MED PI</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <script>
+      (() => {
+        try {
+          const saved = JSON.parse(localStorage.getItem("pharmacist-drug-guide-ui-v1") || "{}");
+          const theme = saved.theme === "dark" || saved.theme === "light"
+            ? saved.theme
+            : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.dataset.theme = theme;
+        } catch {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Drug filters">
+        <div class="brand">
+          <img class="brand-logo" src="logo.svg" alt="MED PI - GARA">
+          <h1 class="visually-hidden">MED PI GARA</h1>
+        </div>
+
+        <label class="language-control" for="languageSelect">
+          <span id="languageLabel" data-i18n="language">Language</span>
+          <select id="languageSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+            <option value="ckb">کوردی</option>
+          </select>
+        </label>
+
+        <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M21 14.4A8.6 8.6 0 0 1 9.6 3a8.8 8.8 0 1 0 11.4 11.4Z"></path>
+          </svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2.4M12 19.6V22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2 12h2.4M19.6 12H22M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"></path>
+          </svg>
+          <span id="themeToggleText">Dark</span>
+        </button>
+
+        <label class="field-label" for="searchInput" data-i18n="searchLabel">Drug search</label>
+        <div class="search-control" role="combobox" aria-haspopup="listbox" aria-owns="searchSuggestions">
+          <input id="searchInput" class="search-input" type="search" placeholder="Search drug name" data-i18n-placeholder="searchPlaceholder" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="searchSuggestions">
+          <button id="searchSubmit" class="search-submit" type="button" aria-label="Search">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m16.5 16.5 4 4"></path>
+            </svg>
+          </button>
+          <div id="searchSuggestions" class="search-suggestions" role="listbox" hidden></div>
+        </div>
+
+        <div class="filter-group" aria-label="Category filters">
+          <button class="filter-pill active" data-filter="all" data-i18n="all" type="button">All</button>
+          <button class="filter-pill" data-filter="Pain and fever" data-i18n="pain" type="button">Pain</button>
+          <button class="filter-pill" data-filter="Allergy" data-i18n="allergy" type="button">Allergy</button>
+          <button class="filter-pill" data-filter="Gastrointestinal" data-i18n="gi" type="button">GI</button>
+          <button class="filter-pill" data-filter="Respiratory" data-i18n="resp" type="button">Resp</button>
+          <button class="filter-pill" data-filter="Dermatology" data-i18n="skin" type="button">Skin</button>
+          <button class="filter-pill" data-filter="Women's health" data-i18n="women" type="button">Women</button>
+        </div>
+
+        <label class="toggle-row">
+          <input id="directOnly" type="checkbox">
+          <span data-i18n="directSupply">Direct pharmacist supply</span>
+        </label>
+
+        <nav class="view-tabs" aria-label="App views">
+          <button class="view-tab active" data-view="directory" data-i18n="directory" type="button">Directory</button>
+          <button class="view-tab" data-view="tools" data-i18n="tools" type="button">Tools</button>
+          <button class="view-tab" data-view="supply" data-i18n="supply" type="button">Supply</button>
+          <button class="view-tab" data-view="sources" data-i18n="sources" type="button">Sources</button>
+        </nav>
+
+        <div class="safety-note">
+          <strong data-i18n="clinicalSafety">Clinical safety</strong>
+          <span data-i18n="clinicalSafetyText">Verify dose, contraindications, pregnancy/lactation, interactions, product label, and local law before supply.</span>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section id="directoryView" class="view active-view" aria-label="Drug directory">
+          <div class="content-grid">
+            <section class="drug-list-panel" aria-label="Drugs">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow" data-i18n="directory">Directory</p>
+                  <h2 data-i18n="medicines">Medicines</h2>
+                </div>
+                <button id="resetData" class="ghost-button" data-i18n="reset" type="button">Reset</button>
+              </div>
+              <div id="drugList" class="drug-list"></div>
+            </section>
+
+            <section class="detail-panel" aria-label="Drug details">
+              <div id="drugDetail" class="drug-detail"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="toolsView" class="view" aria-label="Pharmacist tools">
+          <div class="tool-grid">
+            <section class="tool-panel" aria-labelledby="calcTitle">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow" data-i18n="children">Children</p>
+                  <h2 id="calcTitle" data-i18n="doseCalculator">Dose Calculator</h2>
+                </div>
+              </div>
+              <div class="form-grid">
+                <label>
+                  <span data-i18n="drug">Drug</span>
+                  <select id="calcDrug"></select>
+                </label>
+                <label>
+                  <span data-i18n="weightKg">Weight (kg)</span>
+                  <input id="calcWeight" type="number" min="0" step="0.1" value="20">
+                </label>
+                <label>
+                  <span data-i18n="ageMonths">Age (months)</span>
+                  <input id="calcAge" type="number" min="0" step="1" value="72">
+                </label>
+                <label>
+                  <span data-i18n="concentration">Concentration (mg / 5 mL)</span>
+                  <input id="calcConcentration" type="number" min="0" step="1" data-i18n-placeholder="notNeeded">
+                </label>
+              </div>
+              <button id="calculateDose" class="primary-button" data-i18n="calculateDose" type="button">Calculate Dose</button>
+              <div id="calcResult" class="result-box" aria-live="polite"></div>
+            </section>
+
+            <section class="tool-panel" aria-labelledby="interactionTitle">
+              <div class="panel-head">
+                <div>
+                  <p class="eyebrow" data-i18n="safety">Safety</p>
+                  <h2 id="interactionTitle" data-i18n="interactionChecker">Interaction Checker</h2>
+                </div>
+              </div>
+              <div class="interaction-picker">
+                <select id="interactionDrug"></select>
+                <button id="addInteractionDrug" class="ghost-button" data-i18n="add" type="button">Add</button>
+              </div>
+              <label class="wide-field">
+                <span data-i18n="patientMedicines">Patient medicines</span>
+                <textarea id="patientMeds" rows="4" placeholder="Warfarin, alcohol, clopidogrel" data-i18n-placeholder="patientMedsPlaceholder"></textarea>
+              </label>
+              <div id="selectedInteractions" class="chip-row"></div>
+              <button id="checkInteractions" class="primary-button" data-i18n="checkInteractions" type="button">Check Interactions</button>
+              <div id="interactionResult" class="result-box" aria-live="polite"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="supplyView" class="view" aria-label="Direct supply guide">
+          <div class="panel-head supply-head">
+            <div>
+              <p class="eyebrow" data-i18n="directSupplyTitle">Direct Supply</p>
+              <h2 data-i18n="pharmacistTriage">Pharmacist Triage</h2>
+            </div>
+          </div>
+          <div id="supplyGuide" class="supply-grid"></div>
+        </section>
+
+        <section id="sourcesView" class="view" aria-label="Clinical sources">
+          <div class="source-panel">
+            <p class="eyebrow" data-i18n="evidence">Evidence</p>
+            <h2 data-i18n="referenceLinks">Reference Links</h2>
+            <div id="sourceList" class="source-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="content-i18n.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
